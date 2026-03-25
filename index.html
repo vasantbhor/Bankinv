@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Investment Tracker | Premium Financial Management</title>
+    <meta name="description" content="Manage your bank investments with a professional, secure, and modern dashboard.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+
+<body>
+    <div class="glass-bg"></div>
+
+    <!-- FD Close Modal -->
+    <div id="close-fd-modal"
+        style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:none;align-items:center;justify-content:center;">
+        <div
+            style="background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:2rem;min-width:360px;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+            <h3 style="margin-bottom:0.25rem;color:var(--text-main);">🔒 Close FD</h3>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1.5rem;" id="close-fd-label">Closing: FD
+            </p>
+            <div class="input-group" style="margin-bottom:1rem;">
+                <label>Closing / Encashment Date</label>
+                <input type="date" id="close-fd-date">
+            </div>
+            <div class="input-group" style="margin-bottom:1.5rem;">
+                <label>Amount Received on Closure (₹)</label>
+                <input type="number" id="close-fd-amount" placeholder="Total received">
+            </div>
+            <div style="display:flex;gap:0.75rem;">
+                <button onclick="confirmCloseFD()" class="btn-primary" style="flex:1;padding:0.75rem;">Confirm
+                    Close</button>
+                <button onclick="cancelCloseFD()" class="btn-secondary" style="flex:1;padding:0.75rem;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="layout-wrapper">
+        <!-- Sidebar / Controller Container -->
+        <aside class="sidebar">
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 13h18M3 7h18M3 19h18"></path>
+                </svg>
+                <span>InvestPro by Bhor</span>
+            </div>
+            <nav class="side-nav">
+                <button class="nav-item active" data-view="dashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    Home Dashboard
+                </button>
+                <button class="nav-item" data-view="deposit-open">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14M5 12h14"></path>
+                    </svg>
+                    Deposit Open
+                </button>
+                <div class="nav-label">Reports</div>
+                <button class="nav-item" data-view="all-investments">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 21v-7M9 21V9M14 21V12M19 21V3"></path>
+                    </svg>
+                    All Investments
+                </button>
+                <button class="nav-item" data-view="manage-fd">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    Manage FD
+                </button>
+                <button class="nav-item" data-view="interest-statement">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                        <rect x="9" y="3" width="6" height="4" rx="2" ry="2"></rect>
+                        <path d="M9 14h6"></path>
+                        <path d="M9 10h6"></path>
+                        <path d="M9 18h6"></path>
+                    </svg>
+                    Interest & TDS
+                </button>
+                <button class="nav-item" data-view="actual-interest">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20"></path>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    Actual Interest
+                </button>
+                <button class="nav-item" data-view="interest-projections">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 18l-6-6-4 4"></path>
+                        <path d="M14 14l6-6-4-4"></path>
+                        <path d="M5 12h.01"></path>
+                        <path d="M12 5v.01"></path>
+                        <path d="M19 12h.01"></path>
+                        <path d="M12 19v.01"></path>
+                    </svg>
+                    Interest Projections
+                </button>
+                <button class="nav-item" data-view="bank-report">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="9" y1="3" x2="9" y2="21"></line>
+                    </svg>
+                    Bank-wise Report
+                </button>
+                <button class="nav-item" data-view="bank-summary">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18"></path>
+                        <rect x="7" y="10" width="3" height="7"></rect>
+                        <rect x="12" y="5" width="3" height="12"></rect>
+                        <rect x="17" y="13" width="3" height="4"></rect>
+                    </svg>
+                    Bank Investment
+                </button>
+                <button class="nav-item" data-view="quarterly-yield">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+                        <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+                    </svg>
+                    Quarterly Yield
+                </button>
+                <button class="nav-item" data-view="monthly-maturity">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    Monthly Maturity
+                </button>
+                <button class="nav-item" data-view="upcoming-maturity">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                    </svg>
+                    Upcoming Maturity
+                </button>
+                <button class="nav-item" data-view="deposit-report">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    Deposit-wise Report
+                </button>
+                <div class="nav-label">Settings</div>
+                <button class="nav-item" data-view="backup-restore">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Backup & Restore
+                </button>
+                <button class="nav-item" data-view="closed-fds">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    Closed FDs
+                </button>
+            </nav>
+            <div class="theme-switch-container">
+                <button id="theme-toggle" class="nav-item">
+                    <svg id="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <span id="theme-text">Day Mode</span>
+                </button>
+            </div>
+            <div class="sidebar-footer">
+                <p>&copy; 2026 InvestPro v2.0</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="content-header">
+                <div class="page-title">
+                    <h1 id="current-view-title">Home Dashboard</h1>
+                </div>
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <span class="label">Total Amount</span>
+                        <span class="value" id="total-amount">Rs. 0.00</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="label">Avg. Interest</span>
+                        <span class="value" id="avg-interest">0.00%</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="label">Banks</span>
+                        <span class="value" id="bank-count">0</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- View: Dashboard -->
+            <section id="view-dashboard" class="app-view active">
+                <div class="dashboard-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-info">
+                            <span class="dash-label">Total Principal</span>
+                            <h2 class="dash-value" id="dash-total-principal">Rs. 0.00</h2>
+                        </div>
+                        <div class="dash-card-icon principal">Rs. </div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-info">
+                            <span class="dash-label">Current Balance</span>
+                            <h2 class="dash-value" id="dash-total-balance" style="color: #6366f1;">Rs. 0.00</h2>
+                        </div>
+                        <div class="dash-card-icon balance">💰</div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-info">
+                            <span class="dash-label">Total Maturity</span>
+                            <h2 class="dash-value" id="dash-total-maturity">Rs. 0.00</h2>
+                        </div>
+                        <div class="dash-card-icon maturity">📈</div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-info">
+                            <span class="dash-label">Total Interest</span>
+                            <h2 class="dash-value" id="dash-total-interest">Rs. 0.00</h2>
+                        </div>
+                        <div class="dash-card-icon interest">💎</div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-info">
+                            <span class="dash-label">Active Deposits</span>
+                            <h2 class="dash-value" id="dash-active-count">0</h2>
+                        </div>
+                        <div class="dash-card-icon active-count">🏦</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-layout">
+                    <div class="dashboard-box recent-deposits">
+                        <div class="box-header">
+                            <h3>Recent Deposits</h3>
+                            <button class="btn-text" onclick="switchView('all-investments')">View All</button>
+                        </div>
+                        <div id="recent-deposits-list" class="activity-list">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                    <div class="dashboard-box bank-breakdown">
+                        <div class="box-header">
+                            <h3>Bank Breakdown</h3>
+                        </div>
+                        <div id="bank-breakdown-list" class="bank-list-mini">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Actual Interest Summary -->
+            <section id="view-actual-interest" class="app-view">
+                <div class="card">
+                    <div class="report-header">
+                        <h3>Actual Interest Summary (Totals)</h3>
+                        <div class="filter-row" style="flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div class="input-group">
+                                <label>From Date</label>
+                                <input type="date" id="act-from-date" class="custom-input"
+                                    onchange="renderActualInterestSummary()">
+                            </div>
+                            <div class="input-group">
+                                <label>To Date</label>
+                                <input type="date" id="act-to-date" class="custom-input"
+                                    onchange="renderActualInterestSummary()">
+                            </div>
+                            <div class="input-group" style="max-width: 150px;">
+                                <label>Filter Bank</label>
+                                <select id="act-bank-filter" class="custom-select"
+                                    onchange="renderActualInterestSummary()">
+                                    <option value="all">All Banks</option>
+                                </select>
+                            </div>
+                            <div style="flex: 1; display: flex; justify-content: flex-end; align-items: flex-end;">
+                                <button onclick="exportActualInterestPDF()" class="btn-secondary">
+                                    Export PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="act-summary-cards"
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                        <!-- Summary cards go here -->
+                    </div>
+
+                    <div class="table-container">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Bank / FD Details</th>
+                                    <th>Principal</th>
+                                    <th style="color: #10b981;">Total Interest</th>
+                                    <th style="color: #ef4444;">Total TDS</th>
+                                    <th>Net Interest</th>
+                                    <th>Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="actual-interest-body">
+                                <!-- Injected by JS -->
+                            </tbody>
+                            <tfoot id="actual-interest-footer" style="display: none;">
+                                <tr style="font-weight: bold; background: rgba(16, 185, 129, 0.1);">
+                                    <td>TOTAL:</td>
+                                    <td id="act-total-principal">Rs. 0</td>
+                                    <td id="act-total-interest" style="color: #10b981;">Rs. 0</td>
+                                    <td id="act-total-tds" style="color: #ef4444;">Rs. 0</td>
+                                    <td id="act-total-net">Rs. 0</td>
+                                    <td id="act-total-balance">Rs. 0</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Interest Statement Report -->
+            <section id="view-interest-statement" class="app-view">
+                <div class="card">
+                    <div class="report-header">
+                        <h3>Interest & TDS (Actual Entries)</h3>
+                        <div class="filter-row" style="flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div class="input-group">
+                                <label>From Date</label>
+                                <input type="date" id="stmt-from-date" class="custom-input">
+                            </div>
+                            <div class="input-group">
+                                <label>To Date</label>
+                                <input type="date" id="stmt-to-date" class="custom-input">
+                            </div>
+                            <div class="input-group" style="max-width: 150px;">
+                                <label>Filter Bank</label>
+                                <select id="stmt-bank-filter" class="custom-select"
+                                    onchange="renderInterestStatement(); populateStmtFdFilter();">
+                                    <option value="all">All Banks</option>
+                                </select>
+                            </div>
+                            <div class="input-group" style="max-width: 130px;">
+                                <label>Filter FD</label>
+                                <select id="stmt-fd-filter" class="custom-select" onchange="renderInterestStatement()">
+                                    <option value="all">All FDs</option>
+                                </select>
+                            </div>
+                            <div class="input-group" style="max-width: 130px;">
+                                <label>Report Type</label>
+                                <select id="stmt-type-filter" class="custom-select"
+                                    onchange="renderInterestStatement()">
+                                    <option value="both">Interest + TDS</option>
+                                    <option value="interest">Interest Only</option>
+                                    <option value="tds">TDS Only</option>
+                                </select>
+                            </div>
+                            <button onclick="renderInterestStatement()" class="btn-primary"
+                                style="align-self: flex-end;">Generate Report</button>
+                            <div style="align-self: flex-end; display: flex; gap: 0.5rem;">
+                                <button onclick="exportInterestStatementPDF()" class="btn-secondary"
+                                    title="Export PDF">📄 PDF</button>
+                                <button onclick="exportInterestStatementExcel()" class="btn-secondary"
+                                    title="Export Excel">📊 Excel</button>
+                            </div>
+                        </div>
+
+                        <!-- Sub-Tabs for Triple View -->
+                        <div class="report-sub-tabs"
+                            style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
+                            <button class="sub-tab active" onclick="switchStmtSubView('all')" id="tab-stmt-all">All
+                                Details</button>
+                            <button class="sub-tab" onclick="switchStmtSubView('bank')" id="tab-stmt-bank">Bank-wise
+                                Summary</button>
+                            <button class="sub-tab" onclick="switchStmtSubView('fd')" id="tab-stmt-fd">FD-wise
+                                Summary</button>
+                        </div>
+                    </div>
+
+                    <!-- Triple View Containers -->
+                    <div id="stmt-all-view">
+                        <div class="table-container">
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Bank Details</th>
+                                        <th>Acc No / GL</th>
+                                        <th id="th-stmt-int">Interest</th>
+                                        <th id="th-stmt-tds">TDS</th>
+                                        <th id="th-stmt-net">Net Amount</th>
+                                        <th>Impact</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="statement-body">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center; padding: 2rem;">Set dates and click
+                                            Generate Report</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr style="font-weight: bold; background: rgba(255,255,255,0.05);">
+                                        <td colspan="3" style="text-align: right;">Period Total:</td>
+                                        <td id="stmt-total-int" style="color: #10b981;">Rs. 0</td>
+                                        <td id="stmt-total-tds" style="color: #ef4444;">Rs. 0</td>
+                                        <td id="stmt-total-net" colspan="2">Rs. 0</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="stmt-bank-view" style="display: none;">
+                        <div class="table-container">
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>Bank Name</th>
+                                        <th id="th-bank-int">Total Interest</th>
+                                        <th id="th-bank-tds">Total TDS</th>
+                                        <th id="th-bank-net">Net Interest</th>
+                                        <th>Deposits Count</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stmt-bank-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="stmt-fd-view" style="display: none;">
+                        <div class="table-container">
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>FD Detail (Bank / Acc)</th>
+                                        <th id="th-fd-int">Total Interest</th>
+                                        <th id="th-fd-tds">Total TDS</th>
+                                        <th id="th-fd-net">Net Interest</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stmt-fd-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Interest Projections Report -->
+            <section id="view-interest-projections" class="app-view">
+                <div class="card">
+                    <div class="report-header">
+                        <h3>Interest Projections (Forcast)</h3>
+                        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 1rem;">Calculated mathematically
+                            based on FD rates. Useful for future planning.</p>
+                        <div class="filter-row" style="flex-wrap: wrap; gap: 1rem;">
+                            <div class="input-group">
+                                <label>Start Date</label>
+                                <input type="date" id="proj-from-date" class="custom-input">
+                            </div>
+                            <div class="input-group">
+                                <label>End Date</label>
+                                <input type="date" id="proj-to-date" class="custom-input">
+                            </div>
+                            <button onclick="renderInterestProjections()" class="btn-primary"
+                                style="align-self: flex-end;">Calculate Projections</button>
+                            <div class="export-actions" style="align-self: flex-end; display: flex; gap: 0.5rem;">
+                                <button onclick="exportProjectionsPDF()" class="btn-secondary" title="Export to PDF">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                                        <polyline points="10 9 9 9 8 9"></polyline>
+                                    </svg>
+                                    PDF
+                                </button>
+                                <button onclick="exportProjectionsExcel()" class="btn-secondary"
+                                    title="Export to Excel">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                        <line x1="3" y1="9" x2="21" y2="9"></line>
+                                        <line x1="9" y1="21" x2="9" y2="9"></line>
+                                    </svg>
+                                    Excel
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Sub-Tabs for Projections -->
+                        <div class="report-sub-tabs"
+                            style="display: flex; gap: 0.5rem; margin-top: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
+                            <button class="sub-tab active" onclick="switchProjSubView('fd')"
+                                id="tab-proj-fd">FD-wise</button>
+                            <button class="sub-tab" onclick="switchProjSubView('bank')"
+                                id="tab-proj-bank">Bank-wise</button>
+                        </div>
+                    </div>
+
+                    <div class="projections-summary" id="proj-summary-cards"
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                        <!-- Summary cards go here -->
+                    </div>
+
+                    <!-- FD-wise Details View -->
+                    <div id="proj-fd-view">
+                        <div class="table-container">
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>FD No / Acc</th>
+                                        <th>Bank</th>
+                                        <th>Rate</th>
+                                        <th>Opening Bal</th>
+                                        <th style="color: #6366f1;">Projected Int</th>
+                                        <th style="color: #6366f1;">Estimated Net</th>
+                                        <th>Closing Bal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="projections-body">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center; padding: 2rem;">Select range to view
+                                            future interest projections.</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot id="projections-footer" style="display: none;">
+                                    <tr style="font-weight: bold; background: rgba(99, 102, 241, 0.1);">
+                                        <td colspan="3">TOTAL:</td>
+                                        <td id="proj-total-opening">Rs. 0</td>
+                                        <td id="proj-total-int" style="color: #6366f1;">Rs. 0</td>
+                                        <td id="proj-total-net" style="color: #6366f1;">Rs. 0</td>
+                                        <td id="proj-total-closing">Rs. 0</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Bank-wise Summary View -->
+                    <div id="proj-bank-view" style="display: none;">
+                        <div class="table-container">
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>Bank Name</th>
+                                        <th>Deposits Count</th>
+                                        <th>Avg. Rate</th>
+                                        <th>Opening Bal Sum</th>
+                                        <th style="color: #6366f1;">Projected Int</th>
+                                        <th style="color: #6366f1;">Estimated Net</th>
+                                        <th>Closing Bal Sum</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="proj-bank-body">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center; padding: 2rem;">Select range and
+                                            click Calculate Projections.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Quarterly Yield -->
+            <section id="view-quarterly-yield" class="app-view">
+                <div class="analysis-header" style="margin-bottom: 2rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--text-main);">Quarterly Interest
+                        Analysis</h2>
+                    <p class="text-muted" style="font-size: 0.9rem; margin-top: 0.25rem;">Actual yield % breakdown based
+                        on ledger entries.</p>
+                </div>
+
+                <div class="card analysis-card" style="border: none;">
+                    <div
+                        style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.5rem; flex-wrap: wrap; gap: 1rem;">
+                        <div class="input-group" style="margin:0; min-width: 250px;">
+                            <label style="font-weight: 500; font-size: 0.8rem; text-transform: none;">Select Financial
+                                Year</label>
+                            <select id="qtr-year-select" class="custom-select" onchange="renderQuarterlyYield()"
+                                style="min-width:200px;"></select>
+                        </div>
+                        <div style="display:flex;gap:0.75rem;">
+                            <button onclick="exportQuarterlyYieldPDF()" class="btn-secondary"
+                                style="padding: 0.6rem 1.2rem; font-size: 0.85rem;">📄
+                                PDF</button>
+                            <button onclick="exportQuarterlyYieldExcel()" class="btn-secondary"
+                                style="padding: 0.6rem 1.2rem; font-size: 0.85rem;">📊
+                                Excel</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="analysis-table">
+                            <thead>
+                                <tr style="color: var(--text-muted); font-size: 0.85rem;">
+                                    <th style="padding-bottom: 1.5rem;">Bank / FD Details</th>
+                                    <th style="padding-bottom: 1.5rem;">Principal</th>
+                                    <th style="padding-bottom: 1.5rem;">FD Rate %</th>
+                                    <th style="padding-bottom: 1.5rem; color: #10b981;">Act. Yield %</th>
+                                    <th style="padding-bottom: 1.5rem; color: #f59e0b;">Diff %</th>
+                                    <th style="color: #6366f1; padding-bottom: 1.5rem;">Q1 (AMJ) %</th>
+                                    <th style="color: #6366f1; padding-bottom: 1.5rem;">Q2 (JAS) %</th>
+                                    <th style="color: #6366f1; padding-bottom: 1.5rem;">Q3 (OND) %</th>
+                                    <th style="color: #6366f1; padding-bottom: 1.5rem;">Q4 (JFM) %</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quarterly-yield-body"></tbody>
+                            <tfoot>
+                                <tr style="font-weight: bold; background: rgba(255, 255, 255, 0.03);">
+                                    <td style="padding: 1.2rem 1rem;">TOTAL YIELD:</td>
+                                    <td id="qtr-total-principal">₹0</td>
+                                    <td id="qtr-total-annual-pct">0.00%</td>
+                                    <td id="qtr-total-actual-pct" style="color: #10b981;">0.00%</td>
+                                    <td id="qtr-total-diff-pct" style="color: #f59e0b;">0.00%</td>
+                                    <td id="qtr-total-q1-pct" style="color: #6366f1;">0.00%</td>
+                                    <td id="qtr-total-q2-pct" style="color: #6366f1;">0.00%</td>
+                                    <td id="qtr-total-q3-pct" style="color: #6366f1;">0.00%</td>
+                                    <td id="qtr-total-q4-pct" style="color: #6366f1;">0.00%</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Monthly Maturity -->
+            <section id="view-monthly-maturity" class="app-view">
+                <div class="card">
+                    <div class="report-header">
+                        <h3>Monthly Maturity Overview</h3>
+                        <div class="filter-row" style="margin-bottom: 2rem;">
+                            <div class="input-group" style="max-width: 250px;">
+                                <label>Select Financial Year</label>
+                                <select id="monthly-year-select" class="custom-select"
+                                    onchange="renderMonthlyMaturity()">
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="monthly-maturity-grid" class="monthly-grid">
+                        <!-- 12 Cards injected by JS -->
+                    </div>
+
+                    <!-- Monthly Detail Section (Hidden by default) -->
+                    <div id="monthly-detail-section"
+                        style="display: none; margin-top: 3rem; animation: fadeIn 0.4s ease-out;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
+                            <h4 id="monthly-detail-title" style="font-size: 1.25rem;">Maturity Details for Month</h4>
+                            <button class="btn-secondary"
+                                onclick="document.getElementById('monthly-detail-section').style.display='none'">Close
+                                Details</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>Maturity Date</th>
+                                        <th>Bank / FD Details</th>
+                                        <th>Account No</th>
+                                        <th>Principal</th>
+                                        <th>Interest Rate</th>
+                                        <th>Maturity Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="monthly-detail-body">
+                                    <!-- Injected by JS -->
+                                </tbody>
+                                <tfoot>
+                                    <tr style="font-weight: bold; background: rgba(99, 102, 241, 0.1);">
+                                        <td colspan="3">TOTAL:</td>
+                                        <td id="monthly-detail-total-principal">Rs. 0</td>
+                                        <td></td>
+                                        <td id="monthly-detail-total-maturity">Rs. 0</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Upcoming Maturity -->
+            <section id="view-upcoming-maturity" class="app-view">
+                <div class="analysis-header" style="margin-bottom: 2rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--text-main);">Upcoming Maturities</h2>
+                    <p class="text-muted" style="font-size: 0.9rem; margin-top: 0.25rem;">Track investments approaching
+                        maturity.</p>
+                </div>
+
+                <div class="card" style="padding: 1.5rem;">
+                    <div
+                        style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                        <div class="pill-group" id="maturity-filters">
+                            <button class="pill active" onclick="setMaturityFilter(15)">15 Days</button>
+                            <button class="pill" onclick="setMaturityFilter(30)">1 Month</button>
+                            <button class="pill" onclick="setMaturityFilter(60)">2 Months</button>
+                            <button class="pill" onclick="setMaturityFilter(90)">3 Months</button>
+                        </div>
+                        <div style="display:flex;gap:0.75rem;">
+                            <button onclick="exportUpcomingPDF()" class="btn-secondary"
+                                style="padding: 0.6rem 1.2rem; font-size: 0.85rem;">📄 PDF</button>
+                            <button onclick="exportUpcomingExcel()" class="btn-secondary"
+                                style="padding: 0.6rem 1.2rem; font-size: 0.85rem;">📊 Excel</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Bank Name</th>
+                                    <th>FD No / Acc</th>
+                                    <th>Principal</th>
+                                    <th>Maturity Date</th>
+                                    <th>Days Left</th>
+                                    <th>Rate</th>
+                                    <th>Maturity Amount (Est.)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="upcoming-maturity-body">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 3rem; opacity: 0.6;">No upcoming
+                                        maturities in this period.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Manage FD (Ledger) -->
+            <section id="view-manage-fd" class="app-view">
+                <div class="manage-header">
+                    <div class="card search-card">
+                        <h3>Select FD to Manage</h3>
+                        <div class="input-grid" style="grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                            <div class="input-group">
+                                <label>Step 1: Filter by Bank</label>
+                                <select id="mgmt-bank-filter" class="custom-select" onchange="filterMgmtFds()">
+                                    <option value="all">All Banks</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="fd-selector">Step 2: Select FD / GL</label>
+                                <select id="fd-selector" class="custom-select">
+                                    <option value="">-- Select FD --</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="mgmt-edit-fd-btn" class="btn-primary"
+                            style="display:none; margin-top: 1rem; width: 100%; padding: 0.75rem; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 500; cursor: pointer;">
+                            Edit FD Details
+                        </button>
+                    </div>
+                </div>
+
+                <div id="fd-management-content" style="display: none;">
+                    <div class="dashboard-grid">
+                        <div class="dash-card">
+                            <div class="dash-card-info">
+                                <span class="dash-label">Opening Amount</span>
+                                <h2 class="dash-value" id="mgmt-opening">Rs. 0</h2>
+                            </div>
+                        </div>
+                        <div class="dash-card">
+                            <div class="dash-card-info">
+                                <span class="dash-label">Total Interest Added</span>
+                                <h2 class="dash-value" id="mgmt-total-int" style="color: #10b981;">+ Rs. 0</h2>
+                            </div>
+                        </div>
+                        <div class="dash-card">
+                            <div class="dash-card-info">
+                                <span class="dash-label">Total TDS Cut</span>
+                                <h2 class="dash-value" id="mgmt-total-tds" style="color: #ef4444;">- Rs. 0</h2>
+                            </div>
+                        </div>
+                        <div class="dash-card">
+                            <div class="dash-card-info">
+                                <span class="dash-label">Current Balance</span>
+                                <h2 class="dash-value" id="mgmt-balance">Rs. 0</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="management-layout">
+                        <div class="card management-card">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                                <div>
+                                    <h3 style="margin-bottom: 0.25rem;">Quick Transaction Entry</h3>
+                                    <p class="text-muted" style="font-size: 0.85rem;">Tab through fields for easy entry.
+                                        Press Enter to Save.</p>
+                                </div>
+                                <div id="opening-balance-label"
+                                    style="display: none; padding: 4px 12px; border-radius: 20px; background: rgba(99, 102, 241, 0.1); color: var(--primary); font-size: 0.75rem; font-weight: 600;">
+                                    Opening Mode Active
+                                </div>
+                            </div>
+
+                            <form id="unified-tx-form">
+                                <div class="entry-table-wrapper">
+                                    <table class="entry-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 15%;">Date</th>
+                                                <th style="width: 25%;">Interest (Rs.)</th>
+                                                <th style="width: 25%;">TDS (Rs.)</th>
+                                                <th style="width: 15%;">Effect FD/Bank</th>
+                                                <th style="width: 20%;">Remarks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><input type="date" id="uni-date" required></td>
+                                                <td><input type="number" id="uni-interest" placeholder="Enter Interest">
+                                                </td>
+                                                <td><input type="number" id="uni-tds" placeholder="Enter TDS"></td>
+                                                <td>
+                                                    <select id="uni-impact" class="custom-select"
+                                                        style="padding: 0.5rem;">
+                                                        <option value="fd">FD Principal</option>
+                                                        <option value="bank">Bank Account</option>
+                                                    </select>
+                                                </td>
+                                                <td><input type="text" id="uni-remarks" placeholder="Manual entry"></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div id="opening-tray"
+                                    style="display: none; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--border);">
+                                    <h4
+                                        style="margin-bottom: 1rem; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">
+                                        Initial Opening Balance Details</h4>
+                                    <div class="entry-table-wrapper">
+                                        <table class="entry-table opening">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: 25%;">Prev. Interest (Rs.)</th>
+                                                    <th style="width: 25%;">Prev. TDS (Rs.)</th>
+                                                    <th style="width: 25%;">Effect FD/Bank</th>
+                                                    <th style="width: 25%;">Entry Date</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td><input type="number" id="open-interest"
+                                                            placeholder="Initial Int"></td>
+                                                    <td><input type="number" id="open-tds" placeholder="Initial TDS">
+                                                    </td>
+                                                    <td>
+                                                        <select id="open-impact" class="custom-select"
+                                                            style="padding: 0.5rem;">
+                                                            <option value="fd">FD Principal</option>
+                                                            <option value="bank">Bank Account</option>
+                                                        </select>
+                                                    </td>
+                                                    <td><input type="date" id="open-date"></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem;">
+                                    <button type="submit" class="btn-primary" style="flex: 2; padding: 0.85rem;">
+                                        <span id="uni-submit-label">Save Entry</span>
+                                    </button>
+                                    <button type="button" id="cancel-tx-edit-btn" class="btn-secondary"
+                                        style="display:none; flex: 1; padding: 0.85rem;"
+                                        onclick="cancelEditTransaction()">Cancel Edit</button>
+                                    <button type="reset" class="btn-secondary"
+                                        style="flex: 1; padding: 0.85rem;">Clear</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="card transaction-history">
+                            <h3>Ledger History</h3>
+                            <div class="table-container">
+                                <table class="report-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Interest</th>
+                                            <th>TDS</th>
+                                            <th>Effect On</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tx-history-body">
+                                        <!-- Transactions go here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Deposit Open -->
+            <section id="view-deposit-open" class="app-view">
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <h3>Account Settings</h3>
+                    <div class="input-group" style="margin-top: 1rem;">
+                        <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                            <input type="checkbox" id="setting-show-opening"
+                                style="width: 18px; height: 18px; accent-color: var(--primary);">
+                            Enable "Opening Balance" entries in Manage FD
+                        </label>
+                        <p class="text-muted" style="font-size: 0.8rem; margin-top: 0.5rem; margin-left: 1.8rem;">
+                            Allows recording initial Interest and TDS for existing FDs when you first start tracking
+                            them.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <form id="investment-form">
+                        <div class="input-grid">
+                            <div class="input-group">
+                                <label for="bankName">Bank Name</label>
+                                <input type="text" id="bankName" list="bank-list" placeholder="e.g. HDFC Bank" required>
+                                <datalist id="bank-list"></datalist>
+                            </div>
+                            <div class="input-group">
+                                <label for="bankGl">Bank GL</label>
+                                <input type="text" id="bankGl" placeholder="GL Ref No.">
+                            </div>
+                            <div class="input-group">
+                                <label for="accNo">Account No.</label>
+                                <input type="text" id="accNo" placeholder="Acc Number" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="branch">Bank Branch</label>
+                                <input type="text" id="branch" placeholder="Branch Name">
+                            </div>
+                            <div class="input-group">
+                                <label for="date">Opening Date</label>
+                                <input type="date" id="date" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Period</label>
+                                <div class="period-input-row" style="display: flex; gap: 0.5rem;">
+                                    <input type="number" id="period" placeholder="Value" min="1" step="1" required
+                                        style="flex: 1;">
+                                    <select id="period-unit" class="custom-select" style="flex: 1; padding: 0.85rem;">
+                                        <option value="Year">Year</option>
+                                        <option value="Month" selected>Month</option>
+                                        <option value="Days">Days</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label for="maturityDate">Maturity Date</label>
+                                <input type="date" id="maturityDate">
+                            </div>
+                            <div class="input-group">
+                                <label for="amount">Amount (₹)</label>
+                                <input type="number" id="amount" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="interest">Interest (%)</label>
+                                <input type="number" id="interest" step="0.01" placeholder="Annual rate">
+                            </div>
+                            <div class="input-group">
+                                <label for="interestType">Interest Type</label>
+                                <select id="interestType" class="custom-select">
+                                    <option value="Simple">Simple</option>
+                                    <option value="MIS Monthly">MIS Monthly</option>
+                                    <option value="MIS Quarterly">MIS Quarterly</option>
+                                    <option value="Quarterly">Cumulative Quarterly</option>
+                                    <option value="Half-yearly">Cumulative Half-yearly</option>
+                                    <option value="Yearly">Cumulative Yearly</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="dayCount">Day Count Method</label>
+                                <select id="dayCount" class="custom-select">
+                                    <option value="30/360">30/360 (Standard)</option>
+                                    <option value="Actual/365">Actual/365 (Indrayani Bank / Modern)</option>
+                                </select>
+                            </div>
+                            <div class="input-group" id="misPayoutGroup" style="display: none;">
+                                <label for="misPayout">MIS Payout Amount (₹)</label>
+                                <input type="number" id="misPayout" step="0.01" readonly
+                                    style="background: rgba(99, 102, 241, 0.1); border-color: #6366f1; color: #6366f1;">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="maturityAmount">Maturity Amount (₹)</label>
+                            <input type="number" id="maturityAmount" step="0.01" placeholder="Calculated" readonly
+                                style="background: rgba(16, 185, 129, 0.1); border-color: #10b981; color: #10b981;">
+                        </div>
+                        <input type="hidden" id="edit-id">
+                        <div class="form-actions">
+                            <button type="submit" id="submit-btn" class="btn-primary">Open Deposit</button>
+                            <button type="button" id="update-btn" class="btn-primary" style="display:none;">Update
+                                Deposit</button>
+                            <button type="button" id="cancel-edit-btn" class="btn-secondary"
+                                style="display:none;">Cancel Edit</button>
+                            <button type="reset" id="reset-btn" class="btn-secondary">Clear</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- View: All Investments (Table) -->
+            <section id="view-all-investments" class="app-view">
+                <div class="card">
+                    <div class="table-header"
+                        style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+                        <div class="bank-tabs" id="bank-tabs">
+                            <button class="tab active" data-bank="all">All Banks</button>
+                        </div>
+                        <div style="display:flex;gap:0.5rem;">
+                            <button onclick="exportAllInvestmentsPDF()" class="btn-secondary">📄 PDF</button>
+                            <button onclick="exportAllInvestmentsExcel()" class="btn-secondary">📊 Excel</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Bank / GL</th>
+                                    <th>Acc No / Branch</th>
+                                    <th>Period</th>
+                                    <th>Opening Amt</th>
+                                    <th style="color: #10b981;">Interest+</th>
+                                    <th style="color: #ef4444;">TDS-</th>
+                                    <th style="font-weight: 700;">Current Balance</th>
+                                    <th>Maturity Date</th>
+                                    <th>Maturity Amt</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="all-investments-body"></tbody>
+                            <tfoot id="all-investments-footer">
+                                <tr style="font-weight: bold; background: rgba(99, 102, 241, 0.1);">
+                                    <td colspan="4" style="text-align: right;">TOTAL:</td>
+                                    <td id="all-total-opening">₹0</td>
+                                    <td id="all-total-int" style="color: #10b981;">₹0</td>
+                                    <td id="all-total-tds" style="color: #ef4444;">₹0</td>
+                                    <td id="all-total-balance">₹0</td>
+                                    <td></td>
+                                    <td id="all-total-maturity">₹0</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Bank-wise Report -->
+            <section id="view-bank-report" class="app-view">
+                <div class="card">
+                    <div style="display:flex;justify-content:flex-end;gap:0.5rem;padding:0.75rem 0;">
+                        <button onclick="exportBankReportPDF()" class="btn-secondary">📄 PDF</button>
+                        <button onclick="exportBankReportExcel()" class="btn-secondary">📊 Excel</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sr No</th>
+                                    <th>Bank Name</th>
+                                    <th>Bank GL</th>
+                                    <th>Start Date</th>
+                                    <th>Maturity Date</th>
+                                    <th>Opening Amount</th>
+                                    <th>Current Amount</th>
+                                    <th>Maturity Amount</th>
+                                    <th>Avg. Interest</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bank-report-body"></tbody>
+                            <tfoot>
+                                <tr style="font-weight: bold; background: rgba(99, 102, 241, 0.1);">
+                                    <td colspan="5" style="text-align: right;">TOTAL:</td>
+                                    <td id="bank-total-opening">₹0</td>
+                                    <td id="bank-total-current">₹0</td>
+                                    <td id="bank-total-maturity">₹0</td>
+                                    <td id="bank-total-avg-int"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Bank Summary Report -->
+            <section id="view-bank-summary" class="app-view">
+                <div class="card">
+                    <div style="display:flex;justify-content:flex-end;gap:0.5rem;padding:0.75rem 0;">
+                        <button onclick="exportBankSummaryPDF()" class="btn-secondary">📄 PDF Summary</button>
+                        <button onclick="exportBankSummaryExcel()" class="btn-secondary">📊 Excel Summary</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sr No</th>
+                                    <th>Bank Name</th>
+                                    <th>FD Quantity</th>
+                                    <th>Total Opening</th>
+                                    <th>Total Current</th>
+                                    <th>Total Maturity</th>
+                                    <th>Avg. Interest</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bank-summary-body"></tbody>
+                            <tfoot>
+                                <tr style="font-weight: bold; background: rgba(99, 102, 241, 0.1);">
+                                    <td colspan="3" style="text-align: right;">GRAND TOTAL:</td>
+                                    <td id="summary-total-opening">₹0</td>
+                                    <td id="summary-total-current">₹0</td>
+                                    <td id="summary-total-maturity">₹0</td>
+                                    <td id="summary-total-avg-int"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Deposit-wise Report -->
+            <section id="view-deposit-report" class="app-view">
+                <div class="card">
+                    <div style="display:flex;justify-content:flex-end;gap:0.5rem;padding:0.75rem 0;">
+                        <button onclick="exportDepositReportPDF()" class="btn-secondary">📄 PDF</button>
+                        <button onclick="exportDepositReportExcel()" class="btn-secondary">📊 Excel</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Bank / GL / Acc</th>
+                                    <th>Opening Date</th>
+                                    <th>Period</th>
+                                    <th>Maturity Date</th>
+                                    <th>Amounts</th>
+                                    <th>Interest / TDS</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deposit-report-body"></tbody>
+                            <tfoot>
+                                <tr style="font-weight: bold; background: rgba(99, 102, 241, 0.1);">
+                                    <td colspan="4" style="text-align: right;">TOTAL:</td>
+                                    <td id="dep-total-opening">₹0</td>
+                                    <td id="dep-total-balance">₹0</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Closed FDs Report -->
+            <section id="view-closed-fds" class="app-view">
+                <div class="card">
+                    <div class="report-header">
+                        <h3>Closed Investments History</h3>
+                        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 1rem;">View all matured and
+                            closed FDs with their final settlements.</p>
+                    </div>
+                    <div class="table-container">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Closure Date</th>
+                                    <th>Bank / GL</th>
+                                    <th>Acc No</th>
+                                    <th>Principal</th>
+                                    <th>Total Int+</th>
+                                    <th>Total TDS-</th>
+                                    <th style="color: #10b981;">Received Amt</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="closed-fds-body">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; padding: 2rem;">No closed FDs found.</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr style="font-weight: bold; background: rgba(16, 185, 129, 0.1);">
+                                    <td colspan="3" style="text-align: right;">Grand Totals:</td>
+                                    <td id="closed-total-principal">₹0</td>
+                                    <td id="closed-total-int">₹0</td>
+                                    <td id="closed-total-tds">₹0</td>
+                                    <td id="closed-total-received" colspan="2">₹0</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Backup & Restore -->
+            <section id="view-backup-restore" class="app-view">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <!-- Backup Card -->
+                    <div class="card" style="padding: 2rem;">
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div
+                                style="width: 48px; height: 48px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white"
+                                    stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 style="margin:0; font-size: 1.2rem;">Backup Data</h3>
+                                <p style="margin:0; opacity:0.6; font-size: 0.85rem;">Download all your FD data as a
+                                    JSON file
+                                </p>
+                            </div>
+                        </div>
+                        <p style="opacity: 0.7; font-size: 0.9rem; margin-bottom: 1.5rem;">Creates a complete backup of
+                            all your
+                            investments, transactions, and settings. Keep this file safe to restore your data anytime.
+                        </p>
+                        <button onclick="backupData()" class="btn-primary"
+                            style="width: 100%; padding: 0.85rem; border-radius: 10px; font-size: 1rem; cursor: pointer; background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; color: white; font-weight: 600;">
+                            ⬇️ Download Backup
+                        </button>
+                    </div>
+
+                    <!-- Restore Card -->
+                    <div class="card" style="padding: 2rem;">
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div
+                                style="width: 48px; height: 48px; background: linear-gradient(135deg, #10b981, #059669); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white"
+                                    stroke-width="2">
+                                    <path d="M3 9v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9"></path>
+                                    <polyline points="7 16 12 21 17 16"></polyline>
+                                    <line x1="12" y1="21" x2="12" y2="9"></line>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 style="margin:0; font-size: 1.2rem;">Restore Data</h3>
+                                <p style="margin:0; opacity:0.6; font-size: 0.85rem;">Upload a backup file to restore
+                                    your data
+                                </p>
+                            </div>
+                        </div>
+                        <p style="opacity: 0.7; font-size: 0.9rem; margin-bottom: 1rem;">Select a previously downloaded
+                            backup
+                            file. <strong style="color: #ef4444;">Warning:</strong> This will replace all current data.
+                        </p>
+                        <label for="restore-file-input"
+                            style="display: block; width: 100%; padding: 0.85rem; border-radius: 10px; font-size: 1rem; cursor: pointer; background: linear-gradient(135deg, #10b981, #059669); border: none; color: white; font-weight: 600; text-align: center; box-sizing: border-box;">
+                            ⬆️ Select Backup File
+                        </label>
+                        <input type="file" id="restore-file-input" accept=".json" style="display: none;"
+                            onchange="restoreData(event)">
+                        <div id="restore-status"
+                            style="margin-top: 1rem; padding: 0.75rem; border-radius: 8px; display: none;">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    </div>
+
+    <!-- Interest Rate Breakdown Modal -->
+    <div id="rate-breakdown-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Interest Rate Breakdown</h3>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <button onclick="exportRateBreakdownPDF()" class="btn-secondary"
+                        style="padding: 0.4rem 0.8rem; font-size: 0.85rem; border-radius: 8px; display: flex; align-items: center; gap: 0.4rem;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        Export PDF
+                    </button>
+                    <button class="btn-text" onclick="closeRateModal()"
+                        style="font-size: 1.1rem; padding: 0.4rem;">✕</button>
+                </div>
+            </div>
+            <div id="rate-breakdown-list" class="rate-list-container">
+                <!-- Injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Bank List Modal -->
+    <div id="bank-list-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Active Bank List</h3>
+                <button class="btn-text" onclick="closeBankModal()"
+                    style="font-size: 1.1rem; padding: 0.4rem;">✕</button>
+            </div>
+            <div id="bank-list-content" class="rate-list-container">
+                <!-- Injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Bank-wise Balance Modal -->
+    <div id="balance-breakdown-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Bank-wise Balance Breakdown</h3>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <button onclick="exportBalanceModalPDF()" class="btn-secondary"
+                        style="padding: 0.4rem 0.8rem; font-size: 0.85rem; border-radius: 8px; display: flex; align-items: center; gap: 0.4rem;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        Export PDF
+                    </button>
+                    <button class="btn-text" onclick="closeBalanceModal()"
+                        style="font-size: 1.1rem; padding: 0.4rem;">✕</button>
+                </div>
+            </div>
+            <div id="balance-breakdown-content" class="rate-list-container">
+                <!-- Injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
